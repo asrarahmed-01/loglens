@@ -1,0 +1,8 @@
+build/
+bench/data/
+.git/
+.github/
+**/__pycache__/
+.pytest_cache/
+*.tar.gz
+data/

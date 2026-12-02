@@ -1,0 +1,17 @@
+2026-01-01T00:00:00Z INFO  ok-first
+not a log line at all
+2026-01-01 00:00:01Z INFO  space instead of T
+2026-01-01T00:00:02 INFO  missing Z
+2026-02-30T00:00:03Z INFO  feb 30
+2026-01-01T25:00:04Z INFO  hour 25
+1969-12-31T23:59:59Z INFO  before epoch
+2026-01-01T00:00:05.1234567890Z INFO  ten fraction digits
+2026-01-01T00:00:06Z
+2026-01-01T00:00:07Z info  lowercase
+2026-01-01T00:00:08Z WARNING  long level name
+2026-01-01T00:00:09Z INFOX  glued suffix
+   
+
+2026-01-01T00:00:10Z ERROR valid-after-garbage
+2026-01-01T00:00:11.5Z DEBUG fraction ok
+2026-01-01T00:00:12Z WARN

@@ -1,0 +1,4 @@
+2026-05-01T10:00:00Z INFO  first
+
+2026-05-01T10:00:01Z WARN  second
+2026-05-01T10:00:02Z ERROR third (no terminator)

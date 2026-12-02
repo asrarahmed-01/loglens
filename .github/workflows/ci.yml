@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  c-tests:
+    name: C tests (${{ matrix.cc }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests
+        run: CC=${{ matrix.cc }} make test-c
+      - name: ASan + UBSan unit tests (gcc only; clang's ASan runtime is not assumed to be installed)
+        if: matrix.cc == 'gcc'
+        run: make test-c-asan
+      - name: Valgrind (gcc only)
+        if: matrix.cc == 'gcc'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y valgrind
+          make test-c-valgrind
+
+  python-tests:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install fastapi uvicorn python-multipart pytest httpx
+      - run: make all
+      - run: python -m pytest tests -q
+
+  python-asan:
+    name: Python suite against the ASan/UBSan library
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install fastapi uvicorn python-multipart pytest httpx
+      - run: make test-py-asan
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run the test stage
+        run: |
+          docker build --target build -t loglens-dev .
+          docker run --rm loglens-dev make test
+      - name: Build the runtime image and smoke-test it
+        run: |
+          docker build -t loglens .
+          docker run -d --name loglens -p 8000:8000 loglens
+          for i in $(seq 1 30); do curl -sf localhost:8000/health && break || sleep 1; done
+          curl -sf localhost:8000/health
+          curl -sf -F file=@fixtures/sample_app.log localhost:8000/logs | grep -q '"parsed_records":27'
+          docker rm -f loglens
